@@ -360,6 +360,22 @@ html[lang="he"] .cb-done button { font-family: var(--font-wide); text-transform:
 .contents li .cake-end { display: flex; align-items: flex-start; gap: 8px; white-space: nowrap; }
 .cake-x { border: 0; background: transparent; color: var(--red-deep); cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 0 4px; border-radius: 6px; }
 .cake-x:hover { background: rgba(196,42,48,.12); }
+/* Pickup date: our own calendar (Saturdays and days inside the 3-day notice can't be picked) */
+.cal { margin-top: 6px; max-width: 340px; background: var(--white); border: 2px solid var(--red); border-radius: 14px; padding: 10px 12px 12px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal-month { font-family: var(--font-bar); font-weight: 600; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+html[lang="he"] .cal-month { font-family: var(--font-wide); font-weight: 800; letter-spacing: 0; }
+.cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--blue); background: transparent; color: var(--blue); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.cal-nav:hover:not(:disabled) { background: var(--blue); color: var(--white); }
+.cal-nav:disabled { opacity: .25; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.cal-dow { font-family: var(--font-bar); font-weight: 600; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 0; }
+.cal-day { aspect-ratio: 1; min-height: 34px; border: 0; border-radius: 50%; background: transparent; font: 500 1rem var(--font-body); color: var(--ink); cursor: pointer; padding: 0; }
+.cal-day:hover:not(:disabled) { background: var(--sticker); }
+.cal-day:disabled { color: #CDBFAE; cursor: default; }
+.cal-day.today { box-shadow: inset 0 0 0 1.5px #CDBFAE; }
+.cal-day.on, .cal-day.on:hover { background: var(--blue); color: var(--white); }
+.cal-day:focus-visible, .cal-nav:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* Christmas banner above the menu */
 .xmas-banner { position: relative; display: flex; align-items: center; justify-content: center; min-height: 250px; margin: 10px 0 6px; padding: 30px 24px; background: #A3192A; border-radius: 18px; overflow: hidden; text-decoration: none; }
 .xmas-banner:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
@@ -612,8 +628,12 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
           <legend class="slip-label" data-t="s_when">Day and time</legend>
           <div class="opts" id="days"></div>
           <div class="field" id="date-field" hidden>
-            <label class="slip-label" for="cookie-date" data-t="s_date">Pickup date</label>
-            <input type="date" id="cookie-date" name="cookieDate">
+            <span class="slip-label" id="cal-label" data-t="s_date">Pickup date</span>
+            <input type="hidden" id="cookie-date" name="cookieDate">
+            <div class="cal" id="cal" role="group" aria-labelledby="cal-label">
+              <div class="cal-head"><button type="button" class="cal-nav" id="cal-prev"></button><span class="cal-month" id="cal-month" aria-live="polite"></span><button type="button" class="cal-nav" id="cal-next"></button></div>
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
             <p class="hint" data-t="s_datehint">At least 3 days from today, and not on Saturdays. Meg confirms the time on WhatsApp.</p>
             <p class="err" id="date-err" hidden></p>
           </div>
@@ -1032,7 +1052,40 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   const minDay = new Date(); minDay.setDate(minDay.getDate() + 3);
   const MIN_DATE = iso(minDay);
   const dateInput = document.getElementById("cookie-date");
-  dateInput.min = MIN_DATE;
+  // The pickup calendar. Weeks start on Sunday. Days before minDate(), after maxDate() and Saturdays are off.
+  let calView = null;   // first day of the month on screen
+  function renderCal() {
+    const min = minDate(), max = maxDate(), sel = dateInput.value;
+    if (sel && (sel < min || (max && sel > max) || isSaturday(sel))) dateInput.value = "";
+    const first = (v) => { const [y, m] = v.split("-").map(Number); return new Date(y, m - 1, 1); };
+    const lo = first(min), hi = max ? first(max) : new Date(lo.getFullYear(), lo.getMonth() + 6, 1);
+    if (!calView) calView = dateInput.value ? first(dateInput.value) : lo;
+    if (calView < lo) calView = lo; if (calView > hi) calView = hi;
+    const he = lang === "he", locale = he ? "he-IL" : "en-US";
+    const y = calView.getFullYear(), m = calView.getMonth(), days = new Date(y, m + 1, 0).getDate(), lead = calView.getDay();
+    document.getElementById("cal-month").textContent = calView.toLocaleDateString(locale, { month: "long", year: "numeric" });
+    const prev = document.getElementById("cal-prev"), next = document.getElementById("cal-next");
+    prev.textContent = "\u2039"; next.textContent = "\u203A";   // the browser mirrors these in Hebrew
+    prev.setAttribute("aria-label", he ? "החודש הקודם" : "Previous month"); next.setAttribute("aria-label", he ? "החודש הבא" : "Next month");
+    prev.disabled = calView <= lo; next.disabled = calView >= hi;
+    const dow = he ? ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let h = dow.map((d) => `<span class="cal-dow">${d}</span>`).join("") + "<span></span>".repeat(lead);
+    const today = iso(new Date());
+    for (let d = 1; d <= days; d++) {
+      const v = `${y}-${pad(m + 1)}-${pad(d)}`, off = v < min || (max && v > max) || isSaturday(v);
+      const label = new Date(y, m, d).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+      h += `<button type="button" class="cal-day${v === dateInput.value ? " on" : ""}${v === today ? " today" : ""}" data-d="${v}" aria-label="${label}"${v === dateInput.value ? ' aria-pressed="true"' : ""}${off ? " disabled" : ""}>${d}</button>`;
+    }
+    document.getElementById("cal-grid").innerHTML = h;
+  }
+  document.getElementById("cal-grid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-d]"); if (!b || b.disabled) return;
+    dateInput.value = b.dataset.d; render();
+    const again = document.querySelector(`#cal-grid [data-d="${b.dataset.d}"]`); if (again) again.focus();
+  });
+  document.getElementById("cal-prev").addEventListener("click", () => { calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1); renderCal(); });
+  document.getElementById("cal-next").addEventListener("click", () => { calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1); renderCal(); });
+  const focusCal = () => { const b = document.querySelector("#cal-grid .cal-day:not(:disabled)"); if (b) b.focus(); };
   const prettyDate = (v) => {
     const [y, m, d] = v.split("-").map(Number);
     return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
@@ -1237,7 +1290,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     dateErr.hidden = !satPicked;
     if (satPicked) dateErr.textContent = t("err_sat");
     document.getElementById("when-hint").textContent = hasXmas() ? t("hint_xmas") : TG_OPEN ? t("hint_tg") : t("hint");
-    dateInput.min = minDate(); if (maxDate()) dateInput.max = maxDate(); else dateInput.removeAttribute("max");
+    renderCal();
     document.querySelector('[data-t="s_datehint"]').innerHTML = hasXmas() ? t("s_datehint_xmas") : t("s_datehint");
     const ls = lines();
     const box = document.getElementById("contents");
@@ -1264,7 +1317,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
       if (!hasItems()) document.getElementById("menu").scrollIntoView({ behavior: "smooth", block: "start" });
       else if (!txt("name")) document.getElementById("name").focus();
       else if (!addrOk()) document.getElementById("addr").focus();
-      else dateInput.focus();
+      else focusCal();
     }
   });
   document.getElementById("contents").addEventListener("click", (e) => {
