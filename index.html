@@ -361,25 +361,38 @@ html[lang="he"] .cb-done button { font-family: var(--font-wide); text-transform:
 .cake-x { border: 0; background: transparent; color: var(--red-deep); cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 0 4px; border-radius: 6px; }
 .cake-x:hover { background: rgba(196,42,48,.12); }
 /* Christmas banner above the menu */
-.xmas-banner { display: grid; grid-template-columns: minmax(0, 330px) 1fr; align-items: center; gap: 8px 26px; margin: 8px 0 4px; padding: 14px 22px; background: var(--sticker); border: 2px solid var(--red); border-radius: 18px; box-shadow: 5px 5px 0 var(--blue); text-decoration: none; color: inherit; }
-.xmas-banner:hover { background: #f6d3ce; }
+.xmas-banner { position: relative; display: grid; grid-template-columns: minmax(0, 400px) 1fr; align-items: center; gap: 6px 28px; margin: 10px 0 6px; padding: 16px 28px; background: #14224A; border: 2px solid #F2B705; border-radius: 20px; box-shadow: inset 0 0 0 5px #14224A, inset 0 0 0 6.5px rgba(242, 183, 5, .5), 5px 5px 0 var(--red); text-decoration: none; color: #FFFDF8; overflow: hidden; }
+.xmas-banner:hover { background: #192B5E; }
 .xmas-banner:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .xb-scene { display: block; direction: ltr; }
-.xb-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.xb-text { display: grid; gap: 6px; justify-items: start; }
-.xb-title { font-family: var(--font-script); color: var(--red); font-size: clamp(2.1rem, 5vw, 2.9rem); line-height: 1; }
-html[lang="he"] .xb-title { font-family: var(--font-wide); font-weight: 800; font-size: clamp(1.4rem, 4vw, 1.9rem); line-height: 1.2; }
-.xb-sub { color: var(--ink-soft); font-size: 1rem; line-height: 1.4; }
-.xb-btn { margin-top: 6px; display: inline-block; background: var(--blue); color: var(--white); border-radius: 999px; padding: 11px 24px; font-family: var(--font-bar); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .98rem; }
+.xb-svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.xb-text { display: grid; gap: 8px; justify-items: start; }
+.xb-title { font-family: var(--font-script); color: #F2B705; font-size: clamp(2.3rem, 5vw, 3.1rem); line-height: 1; }
+html[lang="he"] .xb-title { font-family: var(--font-wide); font-weight: 800; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.2; }
+.xb-sub { color: #E4E9F7; font-size: 1.02rem; line-height: 1.45; }
+.xb-btn { margin-top: 6px; display: inline-block; background: #F2B705; color: #14224A; border-radius: 999px; padding: 11px 26px; font-family: var(--font-bar); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .98rem; }
 html[lang="he"] .xb-btn { font-family: var(--font-wide); font-weight: 800; letter-spacing: 0; text-transform: none; }
-.xmas-banner:hover .xb-btn { background: #17306F; }
-@media (max-width: 720px) { .xmas-banner { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 14px 16px 18px; } .xb-text { justify-items: center; } .xb-scene { width: min(100%, 310px); } }
+.xmas-banner:hover .xb-btn { background: #FFCB2E; }
+@media (max-width: 720px) { .xmas-banner { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 16px 16px 20px; } .xb-text { justify-items: center; } .xb-scene { width: min(100%, 340px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .xb-bob { animation: xb-bob 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .xb-star { animation: xb-twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes xb-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-1.6deg); } }
+  .xb-bob { animation: xb-bob 1.6s ease-in-out infinite; }
+  .xb-leg { animation: xb-leg .8s ease-in-out infinite alternate; }
+  .xb-bell { animation: xb-swing .5s ease-in-out infinite alternate; transform-origin: 0 0; }
+  .xb-ting { animation: xb-ting 1s steps(1, end) infinite; opacity: 0; }
+  .xb-wave { animation: xb-wave 1.1s ease-in-out infinite alternate; }
+  .xb-star { animation: xb-twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .xb-spark { animation: xb-spark 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .xb-flake { animation: xb-fall 6s linear infinite; }
+  @keyframes xb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes xb-leg { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+  @keyframes xb-swing { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+  @keyframes xb-ting { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  @keyframes xb-wave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
   @keyframes xb-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .25; transform: scale(.6); } }
+  @keyframes xb-spark { 0% { opacity: 0; transform: translateX(10px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateX(-26px) scale(.9); } }
+  @keyframes xb-fall { from { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } to { transform: translateY(120px); opacity: 0; } }
 }
+@media (prefers-reduced-motion: reduce) { .xb-ting { opacity: 1; } .xb-spark { opacity: .8; } }
 /* Allergens: a link under each product, and the list at the bottom */
 .al-wrap { margin-top: 8px; }
 .al-link { font-family: var(--font-bar); font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--red-deep); text-decoration: underline; text-underline-offset: 3px; }
@@ -551,44 +564,112 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
 
 <main class="wrap">
   <a class="xmas-banner xmas-only" id="xmas-banner" href="#sec-christmas">
-    <span class="xb-scene"><svg class="xb-svg" viewBox="0 0 330 104" aria-hidden="true" focusable="false">
-      <g class="xb-star"><path d="M22 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#F7C600"/></g>
-      <g class="xb-star" style="animation-delay:.7s"><path d="M290 12 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" fill="#F7C600"/></g>
-      <g class="xb-star" style="animation-delay:1.3s"><circle cx="118" cy="10" r="2.2" fill="#FFFDF8"/></g>
-      <g class="xb-star" style="animation-delay:.3s"><circle cx="248" cy="88" r="2" fill="#FFFDF8"/></g>
-      <g class="xb-star" style="animation-delay:1s"><circle cx="40" cy="92" r="2" fill="#FFFDF8"/></g>
-      <g class="xb-bob" style="animation-delay:.25s">
-        <path d="M60 50 Q104 58 156 52 T 236 48" stroke="#2B1C16" stroke-width="1.3" fill="none"/>
-        <path d="M12 80 H92 Q102 80 102 70" stroke="#F7C600" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-        <path d="M34 72 V80 M74 72 V80" stroke="#F7C600" stroke-width="3" stroke-linecap="round"/>
-        <path d="M14 52 H92 Q92 72 74 74 H34 Q16 72 14 52Z" fill="#C42A30"/>
-        <path d="M14 52 Q6 50 6 40" stroke="#C42A30" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <rect x="14" y="58" width="78" height="3" fill="#F7C600"/>
-        <circle cx="26" cy="44" r="11" fill="#8B5A3C"/><path d="M20 36 l12 0" stroke="#F7C600" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M44 54 V40 a11 11 0 0 1 22 0 V54Z" fill="#9E1C22"/>
-        <circle cx="55" cy="30" r="7.2" fill="#F8C9A0"/><circle cx="52.6" cy="29" r="1.1" fill="#2B1C16"/><circle cx="57.4" cy="29" r="1.1" fill="#2B1C16"/>
-        <path d="M47.5 31 q7.5 14 15 0z" fill="#FFFDF8"/><circle cx="55" cy="31.5" r="1.7" fill="#E9A38A"/>
-        <path d="M47 26 q8 -17 16 0z" fill="#C42A30"/><rect x="46" y="24.6" width="18" height="4" rx="2" fill="#FFFDF8"/><circle cx="64.5" cy="13" r="3" fill="#FFFDF8"/>
-        <path d="M65 44 q4 4 4 8" stroke="#9E1C22" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-      </g>
-      <g class="xb-bob" style="animation-delay:0s"><g transform="translate(0 0)">
-        <path d="M122 60 l-8 -5" stroke="#8B5A3C" stroke-width="3" stroke-linecap="round"/>
-        <g stroke="#6B4226" stroke-width="4.2" stroke-linecap="round" fill="none"><path d="M136 66 l-10 14"/><path d="M144 68 l4 14"/><path d="M160 68 l12 9"/><path d="M167 65 l12 5"/></g>
-        <ellipse cx="148" cy="58" rx="22" ry="10.5" fill="#8B5A3C"/>
-        <path d="M164 54 L176 40" stroke="#8B5A3C" stroke-width="9" stroke-linecap="round"/>
-        <ellipse cx="180" cy="38" rx="9" ry="7.5" fill="#8B5A3C"/><ellipse cx="188" cy="41" rx="6" ry="4.6" fill="#A87450"/>
-        <circle cx="193" cy="40" r="3.1" fill="#8B5A3C"/><circle cx="182" cy="35" r="1.5" fill="#2B1C16"/>
-        <g stroke="#6B4226" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M176 31 l-3 -13 M174.5 24 l-7 -3 M175 21 l5 -5"/><path d="M182 30 l1 -13 M182.3 23 l-6 -5"/></g>
+<span class="xb-scene"><svg class="xb-svg" viewBox="0 0 360 152" aria-hidden="true" focusable="false">
+      <g class="xb-star"><path d="M26 18 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2z" fill="#F2B705"/></g>
+      <g class="xb-star" style="animation-delay:.8s"><path d="M236 14 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#F2B705"/></g>
+      <g class="xb-star" style="animation-delay:1.4s"><path d="M130 22 l1.2 3.2 3.2 1.2 -3.2 1.2 -1.2 3.2 -1.2 -3.2 -3.2 -1.2 3.2 -1.2z" fill="#FFFDF8"/></g>
+      <g class="xb-star" style="animation-delay:.4s"><circle cx="78" cy="14" r="1.8" fill="#FFFDF8"/></g>
+      <g class="xb-star" style="animation-delay:1.1s"><circle cx="190" cy="12" r="1.6" fill="#FFFDF8"/></g>
+      <g class="xb-star" style="animation-delay:.6s"><circle cx="300" cy="62" r="1.6" fill="#FFFDF8"/></g>
+      <g class="xb-star" style="animation-delay:1.7s"><circle cx="16" cy="70" r="1.5" fill="#FFFDF8"/></g>
+      <g><circle cx="334" cy="34" r="15" fill="#FFFDF8"/><circle cx="341" cy="29" r="13" fill="#14224A"/></g>
+      <circle class="xb-flake" cx="48" cy="30" r="1.5" fill="#FFFDF8" style="animation-delay:0s;animation-duration:5.2s"/><circle class="xb-flake" cx="104" cy="16" r="1.2" fill="#FFFDF8" style="animation-delay:1.6s;animation-duration:6.4s"/><circle class="xb-flake" cx="160" cy="24" r="1.6" fill="#FFFDF8" style="animation-delay:0.8s;animation-duration:5.6s"/><circle class="xb-flake" cx="212" cy="10" r="1.3" fill="#FFFDF8" style="animation-delay:2.6s;animation-duration:6.8s"/><circle class="xb-flake" cx="268" cy="28" r="1.5" fill="#FFFDF8" style="animation-delay:1.2s;animation-duration:5.4s"/><circle class="xb-flake" cx="318" cy="12" r="1.2" fill="#FFFDF8" style="animation-delay:3.1s;animation-duration:6.2s"/><circle class="xb-flake" cx="24" cy="50" r="1.2" fill="#FFFDF8" style="animation-delay:2.2s;animation-duration:6s"/><circle class="xb-flake" cx="240" cy="54" r="1.3" fill="#FFFDF8" style="animation-delay:0.3s;animation-duration:6.6s"/>
+      <g fill="#1D3170"><ellipse cx="40" cy="146" rx="34" ry="6"/><ellipse cx="66" cy="141" rx="20" ry="7"/><ellipse cx="214" cy="140" rx="30" ry="5.5"/><ellipse cx="236" cy="136" rx="16" ry="6"/><ellipse cx="330" cy="128" rx="26" ry="5"/><ellipse cx="344" cy="124" rx="13" ry="5.5"/></g>
+      <g transform="translate(2 112)"><path class="xb-spark" style="animation-delay:0s" d="M0 -3.4 l.9 2.5 2.5 .9 -2.5 .9 -.9 2.5 -.9 -2.5 -2.5 -.9 2.5 -.9z" fill="#F2B705"/></g><g transform="translate(-8 122)"><path class="xb-spark" style="animation-delay:0.5s" d="M0 -3.4 l.9 2.5 2.5 .9 -2.5 .9 -.9 2.5 -.9 -2.5 -2.5 -.9 2.5 -.9z" fill="#F2B705"/></g><g transform="translate(8 128)"><path class="xb-spark" style="animation-delay:1s" d="M0 -3.4 l.9 2.5 2.5 .9 -2.5 .9 -.9 2.5 -.9 -2.5 -2.5 -.9 2.5 -.9z" fill="#F2B705"/></g><g transform="translate(-2 104)"><path class="xb-spark" style="animation-delay:1.5s" d="M0 -3.4 l.9 2.5 2.5 .9 -2.5 .9 -.9 2.5 -.9 -2.5 -2.5 -.9 2.5 -.9z" fill="#F2B705"/></g><g transform="translate(14 118)"><path class="xb-spark" style="animation-delay:0.25s" d="M0 -3.4 l.9 2.5 2.5 .9 -2.5 .9 -.9 2.5 -.9 -2.5 -2.5 -.9 2.5 -.9z" fill="#F2B705"/></g>
+      <path d="M118 100 Q150 100 180 94 T264 84" stroke="#F2B705" stroke-width="1.3" fill="none" opacity=".9"/>
+      <g transform="translate(74 106)"><g class="xb-bob" style="animation-delay:.2s">
+      <path d="M-56 35 H40 Q55 35 53 19" stroke="#F2B705" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      <path d="M-32 24 V35 M26 24 V35" stroke="#F2B705" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-48 -3 Q-58 -4 -57 -17" stroke="#C42A30" stroke-width="5.2" fill="none" stroke-linecap="round"/><circle cx="-57" cy="-19" r="3.2" fill="#F2B705"/>
+      <path d="M40 -3 Q51 -6 48 -17" stroke="#C42A30" stroke-width="5.2" fill="none" stroke-linecap="round"/><circle cx="48" cy="-19" r="3.2" fill="#F2B705"/>
+      <path d="M-48 -3 H40 Q42 20 28 26 H-30 Q-46 22 -48 -3Z" fill="#C42A30"/>
+      <path d="M-46 8 H40" stroke="#F2B705" stroke-width="2.6"/><path d="M-46 14 H38" stroke="#9E1C22" stroke-width="1.4"/>
+      <g><rect x="-46" y="-20" width="19" height="17" rx="1.5" fill="#2E7D5B"/><rect x="-38.5" y="-20" width="4" height="17" fill="#F2B705"/><rect x="-46" y="-13" width="19" height="3.4" fill="#F2B705"/>
+        <circle cx="-38.4" cy="-22.4" r="2.6" fill="#F2B705"/><circle cx="-33.6" cy="-22.4" r="2.6" fill="#F2B705"/><circle cx="-36" cy="-21.4" r="1.5" fill="#C42A30"/></g>
+      <g><rect x="-31" y="-32" width="12" height="13" rx="1.5" fill="#3563C4"/><rect x="-26" y="-32" width="2.8" height="13" fill="#FFFDF8"/><rect x="-31" y="-27" width="12" height="2.6" fill="#FFFDF8"/><circle cx="-24.6" cy="-34" r="2" fill="#FFFDF8"/></g>
+      <g transform="translate(-2 -3) scale(1.2) translate(2 3)"><path d="M-14 -3 V-20 a12 12 0 0 1 24 0 V-3Z" fill="#C42A30"/><rect x="-14" y="-12" width="24" height="4.4" fill="#FFFDF8"/><rect x="-14" y="-9.6" width="24" height="1.8" fill="#14224A"/><rect x="-5.4" y="-10.8" width="5" height="4.2" rx=".8" fill="#F2B705"/>
+      <path d="M-14 -3 V-20" stroke="#FFFDF8" stroke-width="2" opacity="0"/>
+      <path d="M2 -18 Q9 -14 15 -9" stroke="#C42A30" stroke-width="5.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="-8.4" r="3.1" fill="#FFFDF8"/>
+      <path d="M-10.5 -41 Q-10 -29.5 -2 -29.5 Q6 -29.5 6.6 -41Z" fill="#FFFDF8"/>
+      <circle cx="-2" cy="-39" r="8.4" fill="#F8C9A0"/>
+      <path d="M-10.8 -38 Q-10.6 -23 -2 -23 Q6.6 -23 6.8 -38 Q3.4 -31.4 -2 -31.4 Q-7.4 -31.4 -10.8 -38Z" fill="#FFFDF8"/>
+      <ellipse cx="-4.8" cy="-33.4" rx="3.6" ry="2" fill="#FFFDF8"/><ellipse cx=".8" cy="-33.4" rx="3.6" ry="2" fill="#FFFDF8"/>
+      <circle cx="-2" cy="-35.6" r="2" fill="#E9A38A"/><circle cx="-5.8" cy="-40.6" r="1.1" fill="#2B1C16"/><circle cx="1.8" cy="-40.6" r="1.1" fill="#2B1C16"/>
+      <circle cx="-7.8" cy="-37.4" r="1.6" fill="#F2A3A0" opacity=".8"/><circle cx="3.8" cy="-37.4" r="1.6" fill="#F2A3A0" opacity=".8"/>
+      <path d="M-10.6 -46 C-11.4 -59.5 -4 -64.5 3.4 -64.5 C9 -64.5 11.8 -59.5 11 -46Z" fill="#C42A30"/>
+      <path d="M-2 -63.5 Q-13 -63 -16 -51.5" stroke="#C42A30" stroke-width="5.4" fill="none" stroke-linecap="round"/><circle cx="-16" cy="-49.5" r="3.6" fill="#FFFDF8"/>
+      <rect x="-11.6" y="-48.6" width="23.6" height="5.2" rx="2.6" fill="#FFFDF8"/>
+      <g transform="translate(7 -19)"><g class="xb-wave"><path d="M0 0 Q9 -3 12 -13" stroke="#C42A30" stroke-width="5.4" fill="none" stroke-linecap="round"/><circle cx="12.4" cy="-14.6" r="3.2" fill="#FFFDF8"/></g></g></g>
+    </g></g>
+      <path d="M92 96 Q142 112 200 84" stroke="#FFFDF8" stroke-width="1" fill="none" opacity=".75"/>
+      <g transform="translate(184 98) rotate(0)"><g class="xb-bob" style="animation-delay:0.3s">
+      <g transform="translate(-17 6)"><g class="xb-leg" style="animation-delay:0.3s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#6B4226" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
+      </g></g><g transform="translate(15 6)"><g class="xb-leg" style="animation-delay:0.6s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#6B4226" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
       </g></g>
-      <g class="xb-bob" style="animation-delay:0.4s"><g transform="translate(78 0)">
-        <path d="M122 60 l-8 -5" stroke="#8B5A3C" stroke-width="3" stroke-linecap="round"/>
-        <g stroke="#6B4226" stroke-width="4.2" stroke-linecap="round" fill="none"><path d="M136 66 l-10 14"/><path d="M144 68 l4 14"/><path d="M160 68 l12 9"/><path d="M167 65 l12 5"/></g>
-        <ellipse cx="148" cy="58" rx="22" ry="10.5" fill="#8B5A3C"/>
-        <path d="M164 54 L176 40" stroke="#8B5A3C" stroke-width="9" stroke-linecap="round"/>
-        <ellipse cx="180" cy="38" rx="9" ry="7.5" fill="#8B5A3C"/><ellipse cx="188" cy="41" rx="6" ry="4.6" fill="#A87450"/>
-        <circle cx="193" cy="40" r="3.1" fill="#E8433F"/><circle cx="182" cy="35" r="1.5" fill="#2B1C16"/>
-        <g stroke="#6B4226" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M176 31 l-3 -13 M174.5 24 l-7 -3 M175 21 l5 -5"/><path d="M182 30 l1 -13 M182.3 23 l-6 -5"/></g>
+      <ellipse cx="-27" cy="-5" rx="4.4" ry="3.2" fill="#F0E8DA"/>
+      <ellipse cx="0" cy="0" rx="26" ry="11.5" fill="#8B5A3C"/>
+      <ellipse cx="2" cy="5.4" rx="18" ry="5" fill="#C69767"/>
+      <g transform="translate(-10 7)"><g class="xb-leg" style="animation-delay:0.44999999999999996s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#8B5A3C" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
+      </g></g><g transform="translate(22 6)"><g class="xb-leg" style="animation-delay:0.75s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#8B5A3C" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
       </g></g>
+      <path d="M17 -7 L29 -25" stroke="#8B5A3C" stroke-width="11.5" stroke-linecap="round"/>
+      <path d="M-19 -3 Q0 -9 21 -6" stroke="#C42A30" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M17 -13 L26 -5" stroke="#C42A30" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="-10" cy="-6" r="1.5" fill="#F2B705"/><circle cx="2" cy="-7.4" r="1.5" fill="#F2B705"/>
+      <g stroke="#C69767" stroke-width="2.3" stroke-linecap="round" fill="none"><path d="M33 -34 L29.5 -50 M31 -42.5 L23.5 -46 M30.4 -47 L35 -53"/><path d="M37 -33.5 L41.5 -48 M39.2 -42 L33 -44.5"/></g>
+      <ellipse cx="29.6" cy="-33" rx="2.6" ry="5.2" fill="#6B4226" transform="rotate(-28 29.6 -33)"/>
+      <ellipse cx="35" cy="-27.5" rx="9.6" ry="6.8" fill="#8B5A3C" transform="rotate(24 35 -27.5)"/>
+      <ellipse cx="43" cy="-23.6" rx="5.6" ry="4.4" fill="#C69767" transform="rotate(24 43 -23.6)"/>
+      <circle cx="47" cy="-22.6" r="2.7" fill="#C42A30"/><circle cx="48" cy="-23.4" r=".7" fill="#fff" opacity=".7"/>
+      <circle cx="37.4" cy="-30.4" r="1.5" fill="#2B1C16"/><circle cx="37.9" cy="-30.9" r=".5" fill="#fff"/>
+      <g transform="translate(24 -5)"><g class="xb-bell" style="animation-delay:0.3s">
+        <path d="M0 0 V3" stroke="#C42A30" stroke-width="1.2"/>
+        <circle cy="6.4" r="3.5" fill="#F2B705"/><path d="M-3.4 7 H3.4" stroke="#14224A" stroke-width=".9"/><circle cy="9.1" r=".9" fill="#14224A"/>
+      </g></g>
+      <g class="xb-ting" style="animation-delay:0.3s" transform="translate(24 -5)"><path d="M6 1 l3.4 -2.6 M7.4 6.2 h4.6 M6 11 l3.4 2.6" stroke="#F2B705" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
+    </g></g>
+      <g transform="translate(268 90) rotate(-5)"><g class="xb-bob" style="animation-delay:0.0s">
+      <g transform="translate(-17 6)"><g class="xb-leg" style="animation-delay:0.0s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#6B4226" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
+      </g></g><g transform="translate(15 6)"><g class="xb-leg" style="animation-delay:0.3s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#6B4226" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
+      </g></g>
+      <ellipse cx="-27" cy="-5" rx="4.4" ry="3.2" fill="#F0E8DA"/>
+      <ellipse cx="0" cy="0" rx="26" ry="11.5" fill="#8B5A3C"/>
+      <ellipse cx="2" cy="5.4" rx="18" ry="5" fill="#C69767"/>
+      <g transform="translate(-10 7)"><g class="xb-leg" style="animation-delay:0.15s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#8B5A3C" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
+      </g></g><g transform="translate(22 6)"><g class="xb-leg" style="animation-delay:0.45s">
+        <path d="M0 0 L3 12 L-1 24" stroke="#8B5A3C" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-1" cy="24.5" r="2.6" fill="#14224A"/>
+      </g></g>
+      <path d="M17 -7 L29 -25" stroke="#8B5A3C" stroke-width="11.5" stroke-linecap="round"/>
+      <path d="M-19 -3 Q0 -9 21 -6" stroke="#C42A30" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M17 -13 L26 -5" stroke="#C42A30" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="-10" cy="-6" r="1.5" fill="#F2B705"/><circle cx="2" cy="-7.4" r="1.5" fill="#F2B705"/>
+      <g stroke="#C69767" stroke-width="2.3" stroke-linecap="round" fill="none"><path d="M33 -34 L29.5 -50 M31 -42.5 L23.5 -46 M30.4 -47 L35 -53"/><path d="M37 -33.5 L41.5 -48 M39.2 -42 L33 -44.5"/></g>
+      <ellipse cx="29.6" cy="-33" rx="2.6" ry="5.2" fill="#6B4226" transform="rotate(-28 29.6 -33)"/>
+      <ellipse cx="35" cy="-27.5" rx="9.6" ry="6.8" fill="#8B5A3C" transform="rotate(24 35 -27.5)"/>
+      <ellipse cx="43" cy="-23.6" rx="5.6" ry="4.4" fill="#C69767" transform="rotate(24 43 -23.6)"/>
+      <circle cx="47" cy="-22.6" r="2.7" fill="#8B5A3C"/><circle cx="48" cy="-23.4" r=".7" fill="#fff" opacity=".7"/>
+      <circle cx="37.4" cy="-30.4" r="1.5" fill="#2B1C16"/><circle cx="37.9" cy="-30.9" r=".5" fill="#fff"/>
+      <g transform="translate(24 -5)"><g class="xb-bell" style="animation-delay:0.0s">
+        <path d="M0 0 V3" stroke="#C42A30" stroke-width="1.2"/>
+        <circle cy="6.4" r="3.5" fill="#F2B705"/><path d="M-3.4 7 H3.4" stroke="#14224A" stroke-width=".9"/><circle cy="9.1" r=".9" fill="#14224A"/>
+      </g></g>
+      <g class="xb-ting" style="animation-delay:0.0s" transform="translate(24 -5)"><path d="M6 1 l3.4 -2.6 M7.4 6.2 h4.6 M6 11 l3.4 2.6" stroke="#F2B705" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
+    </g></g>
     </svg></span>
     <span class="xb-text">
       <span class="xb-title" data-t="xb_title">Christmas treats are here</span>
