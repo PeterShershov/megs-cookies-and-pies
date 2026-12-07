@@ -1435,15 +1435,23 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   const SPONGE = { chocolate: "#6a3a24", yellow: "#f2c867", funfetti: "#f2c867" };
   const GAN = "#3b2218", GAN2 = "#4a2c20", CREAM = "#fff8ea", CSTROKE = "#e2cfa6", RIDGE = "#e7d6b0";
   const rnd = (seed) => { let x = seed; return () => (x = (x * 9301 + 49297) % 233280) / 233280; };
+  // Scrambles a small seed, so seeds 1, 2, 3 ... give unrelated sequences.
+  const mix = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return Math.floor((x - Math.floor(x)) * 233280); };
+  // Natural scatter ("blue noise"): random points, but no two closer than d. No clumps, no gaps, no grid.
+  // gen(r) returns a candidate point, or null when it falls outside the shape.
+  const scatter = (n, seed, gen, d, tries = 6000) => {
+    const r = rnd(mix(seed)), out = [];
+    for (let t = 0; t < tries && out.length < n; t++) { const q = gen(r); if (q && out.every(o => Math.hypot(q[0] - o[0], q[1] - o[1]) >= d)) out.push(q); }
+    return out;
+  };
   // A jimmy is a short rounded rod. s sets the size.
   const jimmy = (x, y, s, rot, c) => `<rect x="${(-1.05 * s).toFixed(2)}" y="${(-.38 * s).toFixed(2)}" width="${(2.1 * s).toFixed(2)}" height="${(.76 * s).toFixed(2)}" rx="${(.38 * s).toFixed(2)}" fill="${c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
+  // Sprinkles on a round top: scattered on the real (circular) top, then squashed onto the ellipse. ring = a border only.
   function sprinkles(cx, cy, rx, ry, n, seed, ring, s = 3.3) {
-    const r = rnd(seed); let o = "";
-    for (let i = 0; i < n; i++) {
-      const a = r() * 6.283, d = ring ? 0.62 + 0.34 * r() : Math.sqrt(r()) * 0.94;
-      o += jimmy(cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, s, r() * 180, HEARTC[Math.floor(r() * HEARTC.length)]);
-    }
-    return o;
+    const lo = ring ? .62 : 0, hi = ring ? .96 : .94, d = .78 * Math.sqrt(Math.PI * (hi * hi - lo * lo) / n);
+    const pts = scatter(n, seed, (r) => { const x = r() * 2 - 1, y = r() * 2 - 1, k = Math.hypot(x, y); return k >= lo && k <= hi ? [x, y] : null; }, d);
+    const r = rnd(mix(seed + 101));
+    return pts.map(([x, y]) => jimmy(cx + x * rx, cy + y * ry, s * (.88 + .24 * r()), r() * 180, HEARTC[Math.floor(r() * HEARTC.length)])).join("");
   }
   // Evenly scattered points: one point per cell of a grid, jittered inside its cell (so no clumps and no gaps).
   const spread = (x0, y0, x1, y1, cols, rows, seed, jit = .34) => {
@@ -1452,7 +1460,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     return pts;
   };
   // Funfetti: jimmies at the given points, each with its own angle and colour.
-  const dots = (pts, seed, size = 2.4) => { const r = rnd(seed); return pts.map(([x, y]) => jimmy(x, y, size, r() * 180, HEARTC[Math.floor(r() * HEARTC.length)])).join(""); };
+  const dots = (pts, seed, size = 2.4) => { const r = rnd(mix(seed)); return pts.map(([x, y]) => jimmy(x, y, size * (.88 + .24 * r()), r() * 180, HEARTC[Math.floor(r() * HEARTC.length)])).join(""); };
   const DEFS = "";
   function wavy(cx, cy, rx, ry, base, amp, k, n) {
     const p = [];
@@ -1488,9 +1496,11 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   }
 
   // A stemmed maraschino cherry. (x, y) is the centre of the cherry, r its radius. The stem curves up and to the right.
-  function cherrySVG(x, y, r) {
-    const k = r / 4.4;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})"><path d="M0 -3.6 C.4 -9 3 -12 6.6 -13.6" fill="none" stroke="#7a5230" stroke-width="1.2" stroke-linecap="round"/><circle r="4.4" fill="#c4112f"/><circle cx="-1.5" cy="-1.6" r="1.1" fill="#ea5a70"/></g>`;
+  function cherrySVG(x, y, r, seed = 0) {
+    const k = r / 4.4, q = rnd(mix(seed + 500)), f = (n) => n.toFixed(2);
+    const side = q() < .7 ? 1 : -1, ex = side * (1.5 + q() * 5.5), ey = -(11.4 + q() * 3.6);   // stem tip: most lean right, some left, some stand up
+    const c1x = (q() - .5) * 2.4, c1y = -7.5 - q() * 2.5, c2x = ex * (.3 + q() * .35), c2y = ey + 1 + q() * 2.4;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)}) rotate(${f((q() - .5) * 16)})"><path d="M0 -3.6 C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(ex)} ${f(ey)}" fill="none" stroke="#7a5230" stroke-width="1.2" stroke-linecap="round"/><circle r="4.4" fill="#c4112f"/><circle cx="-1.5" cy="-1.6" r="1.1" fill="#ea5a70"/></g>`;
   }
   // The cake and its plate span y 96 to 268 in the 320 x 270 frame, so shift them up by 47 to centre them.
   function roundSVG(st) { return `<g transform="translate(0 -47)">${roundCake(st)}</g>`; }
@@ -1520,7 +1530,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
         rr.sort((p, q) => p[1] - q[1]);
         for (const [x, y, i] of rr) {
           o += bloom(x, y, 11.2, 6.4);
-          if (i % 2 === 0) o += cherrySVG(x, y - 1.5, 5.3);
+          if (i % 2 === 0) o += cherrySVG(x, y - 1.5, 5.3, i);
           else if (st.spr === "on") for (let k = 0; k < 2; k++) o += jimmy(x + (rs2() - .5) * 10, y + (rs2() - .5) * 4.5, 2.3, rs2() * 180, HEARTC[Math.floor(rs2() * HEARTC.length)]);
         }
       } else {
@@ -1547,9 +1557,9 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     if (st.cherry && !st.frost) {
       // 12 cherries evenly around the top edge, back ones first so the front ones sit on top
       const cs = [];
-      for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * 6.2832; cs.push([160 + Math.cos(a) * RX * .86, ty + Math.sin(a) * RY * .86]); }
+      for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * 6.2832; cs.push([160 + Math.cos(a) * RX * .86, ty + Math.sin(a) * RY * .86, i]); }
       cs.sort((p, q) => p[1] - q[1]);
-      for (const [x, y] of cs) o += cherrySVG(x, y - 2, 5.2);
+      for (const [x, y, i] of cs) o += cherrySVG(x, y - 2, 5.2, 40 + i);
     }
     o += candleSVG(digits(st), 160, ty + 2);
     return o;
@@ -1582,12 +1592,12 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     for (let c = 1; c < 6; c++) { const a = P(c / 6, 0), b = P(c / 6, 1); o += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="rgba(0,0,0,.5)" stroke-width="1.2"/>`; }
     for (let r = 1; r < 4; r++) { const a = P(0, r / 4), b = P(1, r / 4); o += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="rgba(0,0,0,.5)" stroke-width="1.2"/>`; }
     if (st.spr === "on") {
-      const r = rnd(3);
-      for (let i = 0; i < 46; i++) { const q = P(.03 + r() * .94, .05 + r() * .9); o += jimmy(q[0], q[1], 2.8, r() * 180, HEARTC[Math.floor(r() * HEARTC.length)]); }
+      const pts = scatter(46, 3, (r) => P(.03 + r() * .94, .05 + r() * .9), 12.4);
+      o += dots(pts, 9, 2.8);
     }
     // A small smooth swirl of buttercream on each of the 24 pieces
-    if (st.frost) for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const q = P((c + .5) / 6, (r + .5) / 4); o += `<g transform="translate(${q[0].toFixed(1)} ${(q[1] + 9).toFixed(1)}) scale(1 1.04)">${swirlLocal()}</g>` + (st.cherry ? cherrySVG(q[0] + 1.2, q[1] + 9 + 1.04 * (swirlEndY() - 1.2), 3.9) : ""); }
-    if (st.cherry && !st.frost) for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const q = P((c + .5) / 6, (r + .5) / 4); o += cherrySVG(q[0], q[1] - 1.5, 3.7); }
+    if (st.frost) for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const q = P((c + .5) / 6, (r + .5) / 4); o += `<g transform="translate(${q[0].toFixed(1)} ${(q[1] + 9).toFixed(1)}) scale(1 1.04)">${swirlLocal()}</g>` + (st.cherry ? cherrySVG(q[0] + 1.2, q[1] + 9 + 1.04 * (swirlEndY() - 1.2), 3.9, 60 + r * 6 + c) : ""); }
+    if (st.cherry && !st.frost) for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const q = P((c + .5) / 6, (r + .5) / 4); o += cherrySVG(q[0], q[1] - 1.5, 3.7, 60 + r * 6 + c); }
     const ctr = P(.5, .62);
     o += candleSVG(digits(st), ctr[0], ctr[1] + 6);
     return o + `</g>`;
@@ -1603,15 +1613,15 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     if (fun) { const pts = spread(-14, -13.5, 14, 1, 7, 3, seed + 40).filter(([x, y]) => (x / 15) ** 2 + ((y + 6.5) / 7.8) ** 2 <= 1); o += dots(pts, seed + 2, 1.9); }
     // The ganache dome: top edge and bottom edge at each x, used to keep sprinkles inside it.
     const domeTop = (x) => -15 + 17 * (x / 17) ** 2, domeBottom = (x) => 2 + 2.5 * (1 - (x / 17) ** 2);
-    // Plain cupcake: sprinkles on an even, slightly shaken grid over the whole dome (same size as before).
-    if (spr && !frost) { const pts = spread(-14, -12.4, 14, 3.4, 5, 4, seed, .3).filter(([x, y]) => y > domeTop(x) + 2.4 && y < domeBottom(x) - 1.7); o += dots(pts, seed + 7, 1.55); }
+    // Plain cupcake: sprinkles scattered over the whole dome.
+    if (spr && !frost) { const pts = scatter(14, seed, (r) => { const x = -14 + r() * 28, y = -12.4 + r() * 15.8; return y > domeTop(x) + 2.4 && y < domeBottom(x) - 1.7 ? [x, y] : null; }, 3.5); o += dots(pts, seed + 7, 1.55); }
     if (frost) {
       o += swirlLocal();
       // Sprinkles on the ganache that shows below the swirl: larger, so they can be seen.
       // Same size as on a plain cupcake, but more of them, spread along the ganache that shows below the swirl.
-      if (spr) { const pts = spread(-13.6, -3.2, 13.6, 1.1, 9, 2, seed, .3).filter(([x, y]) => y < domeBottom(x) - 1.3); o += dots(pts, seed + 7, 1.55); }
+      if (spr) { const pts = scatter(15, seed, (r) => { const x = -13.6 + r() * 27.2, y = -3.2 + r() * 4.3; return y < domeBottom(x) - 1.3 ? [x, y] : null; }, 2.7); o += dots(pts, seed + 7, 1.55); }
     }
-    if (cherry) o += frost ? cherrySVG(1.4, swirlEndY() - 2.6, 4.6) : cherrySVG(0, -17, 4.4);
+    if (cherry) o += frost ? cherrySVG(1.4, swirlEndY() - 2.6, 4.6, seed) : cherrySVG(0, -17, 4.4, seed);
     return o;
   }
 
