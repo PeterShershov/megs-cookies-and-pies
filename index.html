@@ -1434,6 +1434,8 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   const HEARTC = ["#e8433f", "#f28c28", "#f7c600", "#46b86a", "#3aa0e0", "#ee6aa7", "#8a5cc9", "#ffffff"];
   const SPONGE = { chocolate: "#6a3a24", yellow: "#f2c867", funfetti: "#f2c867" };
   const GAN = "#3b2218", GAN2 = "#4a2c20", CREAM = "#fff8ea", CSTROKE = "#e2cfa6", RIDGE = "#e7d6b0";
+  // Piped borders: [fill, outline, highlight]. Frosting is white; ganache is a little lighter than the coating, so it shows.
+  const PIPE_CREAM = [CREAM, CSTROKE, RIDGE], PIPE_GAN = ["#633b25", "#24130b", "#7a4c33"];
   const rnd = (seed) => { let x = seed; return () => (x = (x * 9301 + 49297) % 233280) / 233280; };
   // Scrambles a small seed, so seeds 1, 2, 3 ... give unrelated sequences.
   const mix = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return Math.floor((x - Math.floor(x)) * 233280); };
@@ -1446,9 +1448,9 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   };
   // A jimmy is a short rounded rod. s sets the size.
   const jimmy = (x, y, s, rot, c) => `<rect x="${(-1.05 * s).toFixed(2)}" y="${(-.38 * s).toFixed(2)}" width="${(2.1 * s).toFixed(2)}" height="${(.76 * s).toFixed(2)}" rx="${(.38 * s).toFixed(2)}" fill="${c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
-  // Sprinkles on a round top: scattered on the real (circular) top, then squashed onto the ellipse. ring = a border only.
-  function sprinkles(cx, cy, rx, ry, n, seed, ring, s = 3.3) {
-    const lo = ring ? .62 : 0, hi = ring ? .96 : .94, d = .78 * Math.sqrt(Math.PI * (hi * hi - lo * lo) / n);
+  // Sprinkles on a round top: scattered on the real (circular) top between radius lo and hi (0 to 1), then squashed onto the ellipse.
+  function sprinkles(cx, cy, rx, ry, n, seed, lo, hi, s = 3.3) {
+    const d = .78 * Math.sqrt(Math.PI * (hi * hi - lo * lo) / n);
     const pts = scatter(n, seed, (r) => { const x = r() * 2 - 1, y = r() * 2 - 1, k = Math.hypot(x, y); return k >= lo && k <= hi ? [x, y] : null; }, d);
     const r = rnd(mix(seed + 101));
     return pts.map(([x, y]) => jimmy(cx + x * rx, cy + y * ry, s * (.88 + .24 * r()), r() * 180, HEARTC[Math.floor(r() * HEARTC.length)])).join("");
@@ -1467,8 +1469,8 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     for (let i = 0; i <= n; i++) { const th = i / n * 6.2832, r = base + amp * Math.sin(k * th); p.push((cx + Math.cos(th) * rx * r).toFixed(1) + " " + (cy + Math.sin(th) * ry * r).toFixed(1)); }
     return "M" + p.join(" L") + "Z";
   }
-  function shell(x, y, s) {
-    return `<path d="M${x - 9 * s} ${y + 4 * s} Q${x - 10 * s} ${y - 9 * s} ${x} ${y - 10 * s} Q${x + 10 * s} ${y - 9 * s} ${x + 9 * s} ${y + 4 * s} Q${x} ${y + 9 * s} ${x - 9 * s} ${y + 4 * s}Z" fill="${CREAM}" stroke="${CSTROKE}" stroke-width=".8"/>`;
+  function shell(x, y, s, [fill, line] = PIPE_CREAM) {
+    return `<path d="M${x - 9 * s} ${y + 4 * s} Q${x - 10 * s} ${y - 9 * s} ${x} ${y - 10 * s} Q${x + 10 * s} ${y - 9 * s} ${x + 9 * s} ${y + 4 * s} Q${x} ${y + 9 * s} ${x - 9 * s} ${y + 4 * s}Z" fill="${fill}" stroke="${line}" stroke-width=".8"/>`;
   }
   function rosette(x, y, rx, ry) {
     let p = "";
@@ -1476,13 +1478,13 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     return `<path d="${p}Z" fill="${CREAM}" stroke="${CSTROKE}" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="${rx * .24}" fill="${RIDGE}"/>`;
   }
   // A piped rosette seen from above: a ring of soft lobes around a centre. Outlines first, then the fill, so the lobes merge.
-  function bloom(x, y, rx, ry) {
+  function bloom(x, y, rx, ry, [fill, line, ridge] = PIPE_CREAM) {
     const lobes = [];
     for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832 + .2; lobes.push([x + Math.cos(a) * rx * .6, y + Math.sin(a) * ry * .6, rx * .42, ry * .42]); }
     lobes.push([x, y, rx * .66, ry * .66]);
     const draw = (extra) => lobes.map(([cx, cy, ex, ey]) => `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${ex.toFixed(1)}" ry="${ey.toFixed(1)}" ${extra}/>`).join("");
-    return draw(`fill="${CSTROKE}" stroke="${CSTROKE}" stroke-width="1.6"`) + draw(`fill="${CREAM}"`) +
-      `<path d="M${(x - rx * .3).toFixed(1)} ${y.toFixed(1)} Q${x.toFixed(1)} ${(y - ry * .42).toFixed(1)} ${(x + rx * .3).toFixed(1)} ${y.toFixed(1)} Q${x.toFixed(1)} ${(y + ry * .36).toFixed(1)} ${(x - rx * .3).toFixed(1)} ${y.toFixed(1)}Z" fill="${RIDGE}"/>`;
+    return draw(`fill="${line}" stroke="${line}" stroke-width="1.6"`) + draw(`fill="${fill}"`) +
+      `<path d="M${(x - rx * .3).toFixed(1)} ${y.toFixed(1)} Q${x.toFixed(1)} ${(y - ry * .42).toFixed(1)} ${(x + rx * .3).toFixed(1)} ${y.toFixed(1)} Q${x.toFixed(1)} ${(y + ry * .36).toFixed(1)} ${(x - rx * .3).toFixed(1)} ${y.toFixed(1)}Z" fill="${ridge}"/>`;
   }
   function candleSVG(ds, cx, baseY) {
     if (!ds) return "";
@@ -1520,25 +1522,24 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
       }
     }
     o += `<ellipse cx="160" cy="${ty}" rx="${RX}" ry="${RY}" fill="${GAN2}"/>`;
-    if (st.spr === "on") o += sprinkles(160, ty, RX - 4, RY - 3, st.frost ? 26 : 38, 11, !st.frost);
-    if (st.frost) {
-      if (st.cherry) {
-        // With cherries: a ring of 24 piped rosettes around the top edge, a cherry on every other one (12 cherries).
-        // Back ones first, so the front ones overlap them.
-        const rr = [], rs2 = rnd(23);
-        for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * 6.2832; rr.push([160 + Math.cos(a) * RX * .84, ty + Math.sin(a) * RY * .84, i]); }
-        rr.sort((p, q) => p[1] - q[1]);
-        for (const [x, y, i] of rr) {
-          o += bloom(x, y, 11.2, 6.4);
-          if (i % 2 === 0) o += cherrySVG(x, y - 1.5, 5.3, i);
-          else if (st.spr === "on") for (let k = 0; k < 2; k++) o += jimmy(x + (rs2() - .5) * 10, y + (rs2() - .5) * 4.5, 2.3, rs2() * 180, HEARTC[Math.floor(rs2() * HEARTC.length)]);
-        }
-      } else {
-        const path = wavy(160, ty, RX, RY, 0.64, 0.13, 5, 160);
-        o += `<path d="${path}" fill="none" stroke="${CREAM}" stroke-width="10" stroke-linejoin="round"/>`;
-        if (st.spr === "on") o += sprinkles(160, ty, RX - 16, RY - 8, 12, 31, true, 3);
-      }
-      // Shells at the base: evenly spaced along the front curve, drawn from the edges toward the middle.
+    // Piped borders: white frosting when buttercream is chosen, otherwise ganache.
+    const pipe = st.frost ? PIPE_CREAM : PIPE_GAN, sp2 = st.spr === "on";
+    const jim = (r, x, y, w, h) => jimmy(x + (r() - .5) * w, y + (r() - .5) * h, 2.3, r() * 180, HEARTC[Math.floor(r() * HEARTC.length)]);
+    // Sprinkles inside the top border: a band just inside it, or the whole top when there is frosting.
+    if (sp2) o += sprinkles(160, ty, RX, RY, st.frost ? 24 : 20, 11, st.frost ? 0 : .42, .68);
+    // Top border: 24 piped rosettes around the top edge, back ones first so the front ones overlap them.
+    // With cherries, a cherry on every other rosette (12 cherries); sprinkles on the rest.
+    const rr = [], rs2 = rnd(23);
+    for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * 6.2832; rr.push([160 + Math.cos(a) * RX * .84, ty + Math.sin(a) * RY * .84, i]); }
+    rr.sort((p, q) => p[1] - q[1]);
+    for (const [x, y, i] of rr) {
+      o += bloom(x, y, 11.2, 6.4, pipe);
+      if (st.cherry && i % 2 === 0) o += cherrySVG(x, y - 1.5, 5.3, i);
+      else if (sp2) for (let k = 0; k < 2; k++) o += jim(rs2, x, y, 10, 4.5);
+    }
+    // Bottom border: frosting shells whenever there is frosting; ganache shells when the ganache goes all around.
+    if (st.frost || all) {
+      // Evenly spaced along the front curve, drawn from the edges toward the middle.
       const pts = [], N = 400, t0 = .1, t1 = Math.PI - .1; let len = [0];
       for (let i = 0; i <= N; i++) { const t = t0 + (t1 - t0) * i / N; pts.push([160 + Math.cos(t) * 92, by + 2 + Math.sin(t) * 33]); if (i) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); }
       const K = 12, sh = [];
@@ -1546,20 +1547,9 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
       sh.sort((p, q) => Math.abs(q[0] - 160) - Math.abs(p[0] - 160));
       const rs = rnd(17);
       for (const [x, y] of sh) {
-        o += shell(x, y, 1.05);
-        // sprinkles on each shell, like the ones on the top piping
-        if (st.spr === "on") for (let i = 0; i < 3; i++) {
-          const a = rs() * 6.283, d = Math.sqrt(rs()) * .8;
-          o += jimmy(x + Math.cos(a) * 6.5 * d, y - 2 + Math.sin(a) * 5 * d, 2.3, rs() * 180, HEARTC[Math.floor(rs() * HEARTC.length)]);
-        }
+        o += shell(x, y, 1.05, pipe);
+        if (sp2) for (let i = 0; i < 3; i++) o += jim(rs, x, y - 2, 11, 8);   // sprinkles on each shell
       }
-    }
-    if (st.cherry && !st.frost) {
-      // 12 cherries evenly around the top edge, back ones first so the front ones sit on top
-      const cs = [];
-      for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * 6.2832; cs.push([160 + Math.cos(a) * RX * .86, ty + Math.sin(a) * RY * .86, i]); }
-      cs.sort((p, q) => p[1] - q[1]);
-      for (const [x, y, i] of cs) o += cherrySVG(x, y - 2, 5.2, 40 + i);
     }
     o += candleSVG(digits(st), 160, ty + 2);
     return o;
@@ -1592,12 +1582,24 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     for (let c = 1; c < 6; c++) { const a = P(c / 6, 0), b = P(c / 6, 1); o += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="rgba(0,0,0,.5)" stroke-width="1.2"/>`; }
     for (let r = 1; r < 4; r++) { const a = P(0, r / 4), b = P(1, r / 4); o += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="rgba(0,0,0,.5)" stroke-width="1.2"/>`; }
     if (st.spr === "on") {
-      const pts = scatter(46, 3, (r) => P(.03 + r() * .94, .05 + r() * .9), 12.4);
+      const pts = scatter(42, 3, (r) => P(.05 + r() * .9, .1 + r() * .8), 12.4);
       o += dots(pts, 9, 2.8);
     }
+    // Piped ganache border around the top edge: small rosettes along the four edges, back ones first.
+    const rim = [], edge = (a, b, n) => { for (let i = 0; i < n; i++) rim.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); };
+    const T = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)];
+    edge(T[0], T[1], 24); edge(T[1], T[2], 9); edge(T[2], T[3], 24); edge(T[3], T[0], 9);
+    rim.sort((p, q) => p[1] - q[1]);
+    for (const [x, y] of rim) o += bloom(x, y, 5.6, 3.7, PIPE_GAN);
     // A small smooth swirl of buttercream on each of the 24 pieces
     if (st.frost) for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const q = P((c + .5) / 6, (r + .5) / 4); o += `<g transform="translate(${q[0].toFixed(1)} ${(q[1] + 9).toFixed(1)}) scale(1 1.04)">${swirlLocal()}</g>` + (st.cherry ? cherrySVG(q[0] + 1.2, q[1] + 9 + 1.04 * (swirlEndY() - 1.2), 3.9, 60 + r * 6 + c) : ""); }
     if (st.cherry && !st.frost) for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const q = P((c + .5) / 6, (r + .5) / 4); o += cherrySVG(q[0], q[1] - 1.5, 3.7, 60 + r * 6 + c); }
+    // Ganache all around: a piped border at the bottom too, along the right side and then the front.
+    if (all) {
+      const bot = [], line = (a, b, n) => { for (let i = 0; i <= n; i++) bot.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); };
+      line([X0 + W + D[0], FY + D[1] + H], [X0 + W, FY + H], 7); line([X0, FY + H], [X0 + W, FY + H], 21);
+      for (const [x, y] of bot) o += shell(x, y - 1, .55, PIPE_GAN);
+    }
     const ctr = P(.5, .62);
     o += candleSVG(digits(st), ctr[0], ctr[1] + 6);
     return o + `</g>`;
