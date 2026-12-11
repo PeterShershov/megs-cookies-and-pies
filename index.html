@@ -1644,7 +1644,8 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     // Plain cupcake: sprinkles scattered over the whole dome.
     if (cream) {
       // Buttercream only: a big two-turn swirl over the dome, sprinkles on the buttercream, the cherry on the tip.
-      o += `<g transform="translate(0 ${CREAM_DY}) scale(${CREAM_K})">${swirlLocal("two")}</g>`;
+      // The swirl without its underlay: the underlay sits off centre and shows at the lower left on this bigger swirl.
+      o += `<g transform="translate(0 ${CREAM_DY}) scale(${CREAM_K})">${swirlLocal("two", false)}</g>`;
       if (spr) { const cy = CREAM_DY + CREAM_K * -15.2, pts = scatter(16, seed, (r) => { const x = r() * 2 - 1, y = r() * 2 - 1; return x * x + y * y <= 1 ? [1.3 + x * 12.5, cy + y * 6.6] : null; }, 3.1); o += dots(pts, seed + 7, 1.55); }
       if (cherry) o += cherrySVG(1.4 * CREAM_K, creamEndY() - 2.8, 4.6, seed);
       return o;
@@ -1672,10 +1673,10 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   const swirlEndY = (name = SWIRL_STYLE) => swirlAt(1, SWIRL_STYLES[name])[1];
   // Buttercream-only cupcakes: the two-turn swirl, a little bigger and lower, so it covers most of the dome.
   const CREAM_K = 1.12, CREAM_DY = 3, creamEndY = () => CREAM_DY + CREAM_K * swirlEndY("two");
-  function swirlLocal(name = SWIRL_STYLE) {
+  function swirlLocal(name = SWIRL_STYLE, under = true) {
     const S0 = SWIRL_STYLES[name], at = (t) => swirlAt(t, S0), wid = (t) => S0.w0 - (S0.w0 - S0.w1) * t;
     const hw = S0.rx0 + 1.6, b = S0.base;
-    let o = `<path d="M${(1.2 - hw).toFixed(1)} ${b + 1.2} Q${(2.2 - hw).toFixed(1)} ${b - 5} 1.2 ${b - 7.4} Q${(hw).toFixed(1)} ${b - 5} ${(1.2 + hw).toFixed(1)} ${b + 1.2} Q1.2 ${b + 6.6} ${(1.2 - hw).toFixed(1)} ${b + 1.2}Z" fill="${RIDGE}"/>`;
+    let o = !under ? "" : `<path d="M${(1.2 - hw).toFixed(1)} ${b + 1.2} Q${(2.2 - hw).toFixed(1)} ${b - 5} 1.2 ${b - 7.4} Q${(hw).toFixed(1)} ${b - 5} ${(1.2 + hw).toFixed(1)} ${b + 1.2} Q1.2 ${b + 6.6} ${(1.2 - hw).toFixed(1)} ${b + 1.2}Z" fill="${RIDGE}"/>`;
     for (let q = 0; q < S0.turns; q++) {
       const t0 = q / S0.turns, t1 = (q + 1) / S0.turns, back = q ? .02 : 0, line = [], fill = [];
       for (let i = 0; i <= 40; i++) line.push(at(t0 + (t1 - t0) * i / 40));
