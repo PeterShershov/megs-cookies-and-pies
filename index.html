@@ -778,8 +778,8 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
       alt: "Dark chocolate walnut cookies with flaky salt",
       desc: "Brown butter dough with Cacao Barry 64% dark chocolate and homemade toffee walnuts. Baked the day you pick them up.",
       meta: ["Bag of 10 cookies", "Keep at room temperature"] },
-    { id: "lemonshort", cat: "cookies", name: "Lemon Meltaway Shortbread", price: 25, unit: "bag", tag: " (120 g)", img: "img/lemonshort.jpg", hover: "img/lemonshort-2.jpg", cls: "cookie",
-      alt: "A round lemon shortbread cookie dusted with powdered sugar",
+    { id: "lemonshort", cat: "cookies", name: "Lemon Cookies", price: 25, unit: "bag", tag: " (120 g)", img: "img/lemonshort.jpg", cls: "cookie",
+      alt: "Round lemon cookies dusted with powdered sugar",
       desc: "Buttery slice-and-bake shortbread with fresh lemon zest that melts in your mouth, coated in powdered sugar.",
       meta: ["120 g bag (about 17 cookies)", "Keep airtight at room temperature, up to 2 weeks"] },
     { id: "smores", cat: "chocolate", name: "S'mores Bark", price: 35, unit: "pack", img: "img/smores.jpg", cls: "cookie", alt: "Milk chocolate s'mores bark with toasted marshmallows and graham cracker",
@@ -833,7 +833,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     { g: "cookies", en: "Cookies", he: "עוגיות", rows: [
       ["cookies", "Milk Chocolate Toffee Cookies", "wheat, eggs, milk, soy", "חיטה, ביצים, חלב, סויה"],
       ["walnut", "Dark Chocolate Walnut Cookies", "wheat, eggs, milk, walnuts (tree nuts), soy", "חיטה, ביצים, חלב, אגוזי מלך (אגוזי עץ), סויה"],
-      ["lemonshort", "Lemon Meltaway Shortbread", "wheat, milk", "חיטה, חלב"],
+      ["lemonshort", "Lemon Cookies", "wheat, milk", "חיטה, חלב"],
     ] },
     { g: "chocolate", en: "Chocolate", he: "שוקולד", rows: [
       ["smores", "S'mores Bark", "wheat, milk, soy, gelatin", "חיטה, חלב, סויה, ג'לטין"],
@@ -880,7 +880,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     walnut: { alt: "עוגיות שוקולד מריר ואגוזי מלך עם פתיתי מלח",
       desc: "בצק חמאה חומה עם שוקולד מריר 64% של Cacao Barry ואגוזי מלך מקורמלים. נאפה ביום האיסוף.",
       meta: ["שקית של 10 עוגיות", "לשמור בטמפרטורת החדר"] },
-    lemonshort: { alt: "עוגיית שורטברד לימון עגולה מפוזרת באבקת סוכר",
+    lemonshort: { alt: "עוגיות לימון עגולות מפוזרות באבקת סוכר",
       desc: "שורטברד חמאתי עם גרידת לימון טרייה, נימוח בפה, בציפוי אבקת סוכר.",
       meta: ["שקית של 120 גרם (כ-17 עוגיות)", "לשמור בכלי סגור בטמפרטורת החדר, עד שבועיים"] },
     smores: { alt: "בארק שוקולד חלב סמורס עם מרשמלו קלוי ועוגיות גרהם",
@@ -1028,7 +1028,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   const optLabel = (it) => { const l = t("opt_" + CHOCOLATES[optSel[it.id]].key); return lang === "he" ? l : l.toLowerCase(); };
   // Items with a second photo (img2) show it when the second chocolate choice is picked.
   // Local photos get a version so browsers fetch a changed photo at once. Raise IMG_V when a photo changes.
-  const IMG_V = "20261211b";
+  const IMG_V = "20261211c";
   const imgUrl = (u) => u.startsWith("data:") ? u : `${u}?v=${IMG_V}`;
   const photo = (it) => (it.img2 && optSel[it.id] === 1) ? { src: imgUrl(it.img2), alt: loc(it).alt2 } : { src: imgUrl(it.img), alt: loc(it).alt };
   const slipName = (it) => it.options ? `<bdi>${it.name}</bdi>, ${optLabel(it)}` : `<bdi>${it.name}</bdi>`;
