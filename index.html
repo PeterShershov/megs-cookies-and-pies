@@ -75,7 +75,7 @@ a { color: var(--red-deep); }
 .hero { background: var(--sticker); }
 .hero .wrap { padding-block: 22px 34px; }
 .frame { border-top: 2px solid var(--red); border-bottom: 2px solid var(--red); }
-.frame-top, .frame-bottom {
+.frame-bottom {
   display: flex; justify-content: space-between; gap: 12px;
   font-family: var(--font-wide); font-stretch: 125%; font-weight: 600;
   font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
@@ -573,7 +573,6 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   <div class="wrap">
     <div class="langbar"><button type="button" class="lang-toggle" id="lang-toggle">English</button><button type="button" class="cart-btn" id="cart-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="4" rx="1"/><path d="M4.6 10.5h14.8l-1 8.6a1 1 0 0 1-1 .9H6.6a1 1 0 0 1-1-.9l-1-8.6Z"/><path d="M12 6.5v13.5"/><path d="M12 6.5C11 3.4 7.6 3.4 7.8 5s3.2 1.5 4.2 1.5Zm0 0c1-3.1 4.4-3.1 4.2-1.5S13 6.5 12 6.5Z"/></svg><span class="cart-bd" id="cart-bd" hidden></span></button></div>
     <div class="frame">
-      <div class="frame-top"><span data-t="f_top2">Made to order</span><span data-t="f_top3">Ra'anana</span></div>
       <div class="hero-body">
         <h1 class="mark"><span class="mark-script">Meg's</span><span class="mark-wide">Cookies &amp; Pies</span></h1>
         <svg class="arc" viewBox="0 0 400 64" aria-hidden="true">
@@ -995,7 +994,6 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   };
   const HE = {
     meta_desc: "פאי אמריקאי, עוגיות חמאה חומה ושוקולד תוצרת בית, באפייה לפי הזמנה בכמויות קטנות. מזמינים 3 ימים מראש לאיסוף ברעננה.",
-    f_top2: "אפייה לפי הזמנה", f_top3: "רעננה",
     arc: "תוצרת בית · כמויות קטנות",
     lede: "פאי אמריקאי, עוגיות חמאה חומה ושוקולד תוצרת בית, באפייה לפי הזמנה בכמויות קטנות. מזמינים לפחות שלושה ימים מראש, לאיסוף ברעננה.",
     cta: "לתפריט",
