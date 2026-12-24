@@ -350,7 +350,25 @@ html[lang="he"] .empty, html[lang="he"] .thanks { font-style: normal; }
 
 
 /* ---------- Categories: tiles that open their products ---------- */
-.cat-section { display: grid; gap: 30px; scroll-margin-top: 12px; }
+.cat-section { display: grid; gap: 30px; scroll-margin-top: 84px; }
+/* Category bar: under the pink opening, then it stays at the top of the screen. The cart button moves into it. */
+.cat-nav { position: sticky; top: 0; z-index: 90; background: var(--sticker); border-bottom: 2px solid var(--red); }
+.cat-nav ul { list-style: none; margin: 0 auto; max-width: 1080px; height: 60px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 14px; overflow-x: auto; scrollbar-width: none; }
+.cat-nav ul::-webkit-scrollbar { display: none; }
+.cat-nav a { display: block; padding: 7px 18px; border-radius: 999px; font: 600 1.08rem/1.5 var(--font-bar); color: var(--red); text-decoration: none; white-space: nowrap; }
+html[lang="he"] .cat-nav a { font-family: "Rubik", sans-serif; font-weight: 700; }
+.cat-nav a.on { background: var(--red); color: var(--white); }
+.cat-nav a:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+@media (hover: hover) { .cat-nav a:hover:not(.on) { background: var(--white); } }
+@media (max-width: 720px) {
+  .cat-nav ul { justify-content: space-between; gap: 0; padding: 0 8px; }
+  .nav-stuck .cat-nav ul { margin-inline-end: 64px; padding-inline-end: 4px; }
+  .cat-nav a { padding: 7px 9px; font-size: .96rem; }
+}
+@media (max-width: 400px) { .cat-nav ul { padding: 0 6px; } .cat-nav a { padding: 7px; font-size: .94rem; } }
+.nav-stuck:not(:has(.cb:not([hidden]))) .cart-btn { top: calc(8px + env(safe-area-inset-top, 0px)); box-shadow: none; }
+.nav-stuck:not(:has(.cb:not([hidden]))) .cart-bd { top: -5px; }
+#menu, #order, #allergens { scroll-margin-top: 64px; }
 .cb-done { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--sticker); border: 2px solid var(--red); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; font-weight: 700; color: var(--red-deep); }
 .cb-done button { font: inherit; font-family: var(--font-bar); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; color: var(--red-deep); background: var(--white); border: 2px solid var(--red); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
 html[lang="he"] .cb-done button { font-family: var(--font-wide); text-transform: none; letter-spacing: 0; font-weight: 800; }
@@ -563,6 +581,8 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     </div>
   </div>
 </header>
+
+<nav class="cat-nav" id="cat-nav"><ul></ul></nav>
 
 <main class="wrap">
   <a class="xmas-banner xmas-only" id="xmas-banner" href="#sec-christmas">
@@ -921,7 +941,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   };
   const CATS = [
     { id: "pies", en: ["Pies", "9 inch, serves 8–10"], he: ["פאי", "קוטר 22 ס״מ, 8-10 מנות"] },
-    { id: "cakes", en: ["Birthday cakes", "Round, rectangular or cupcakes"], he: ["עוגות יום הולדת", "עגולה, מלבנית או קאפקייקס"] },
+    { id: "cakes", en: ["Birthday cakes", "Round, rectangular or cupcakes"], he: ["עוגות יום הולדת", "עגולה, מלבנית או קאפקייקס"], nav: { en: "Cakes", he: "עוגות" } },
     { id: "cookies", en: ["Cookies", "Bags of 10 cookies, ₪50"], he: ["עוגיות", "שקיות של 10 עוגיות, ‏₪50"] },
     { id: "chocolate", en: ["Chocolate", "100 g packs, ₪35"], he: ["שוקולד", "מארזי 100 גרם, ‏₪35"] },
     { id: "christmas", until: "xmas", en: ["Christmas", "Order by Dec 29"], he: ["כריסמס", "להזמנה עד ל-29.12"] }
@@ -1231,6 +1251,36 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     const sec = document.getElementById("sec-christmas"); if (!sec) return;
     e.preventDefault();
     sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  // The category bar. It follows the sections on the page, so Christmas leaves it when orders close.
+  const catNav = document.getElementById("cat-nav"), navList = catNav.firstElementChild;
+  function buildCatNav() {
+    catNav.setAttribute("aria-label", t("h_menu"));
+    navList.innerHTML = CATS.filter(c => document.getElementById("sec-" + c.id)).map(c => `<li><a href="#sec-${c.id}">${c.nav ? c.nav[lang] : c[lang][0]}</a></li>`).join("");
+    markCat();
+  }
+  // Marks the category you are in now, and moves the cart button into the bar when the bar is at the top.
+  function markCat() {
+    document.body.classList.toggle("nav-stuck", catNav.getBoundingClientRect().top <= 1);
+    const y = innerHeight * .35;
+    let on = "";
+    if (menu.getBoundingClientRect().bottom >= y) for (const s of menu.children) if (s.getBoundingClientRect().top <= y) on = "#" + s.id;
+    navList.querySelectorAll("a").forEach(a => {
+      const is = a.getAttribute("href") === on;
+      if (is === a.classList.contains("on")) return;
+      a.classList.toggle("on", is);
+      if (!is) return a.removeAttribute("aria-current");
+      a.setAttribute("aria-current", "true");
+      const r = a.getBoundingClientRect(), b = navList.getBoundingClientRect();   // very narrow screens: keep it in view
+      if (r.left < b.left || r.right > b.right) navList.scrollLeft += (r.left + r.right - b.left - b.right) / 2;
+    });
+  }
+  addEventListener("scroll", markCat, { passive: true });
+  addEventListener("resize", markCat);
+  catNav.addEventListener("click", (e) => {
+    const a = e.target.closest("a"); if (!a) return;
+    e.preventDefault();
+    document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
   const CART_LABEL = { en: "My order", he: "ההזמנה שלי" };
   function refreshCartBtn() {
@@ -2052,6 +2102,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     langBtn.textContent = he ? "English" : "עברית";
     langBtn.lang = he ? "en" : "he";
     buildMenu();
+    buildCatNav();
     buildAllergens();
     render();
     CB.refresh();
