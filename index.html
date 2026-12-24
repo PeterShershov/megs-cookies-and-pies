@@ -315,6 +315,12 @@ legend { padding: 0; }
 .notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 .note h3 { font-family: var(--font-bar); text-transform: uppercase; letter-spacing: .12em; font-size: .95rem; color: var(--red); margin-bottom: 6px; }
 .note p { font-size: .97rem; }
+.keep { font-size: .97rem; }
+.keep h4 { margin: 14px 0 2px; font-family: var(--font-body); font-size: 1.05rem; font-weight: 700; color: var(--red-deep); }
+.keep:first-of-type h4:first-child { margin-top: 0; }
+.keep ul { margin: 0; padding: 0; list-style: none; }
+.keep li + li { margin-top: 5px; }
+.keep .nb { white-space: nowrap; }
 footer { margin-top: 44px; background: var(--blue); color: var(--white); }
 footer .wrap { padding-block: 26px 30px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
 footer .wm { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 1.4rem; }
@@ -351,8 +357,10 @@ html[lang="he"] .empty, html[lang="he"] .thanks { font-style: normal; }
 
 /* ---------- Categories: tiles that open their products ---------- */
 .cat-section { display: grid; gap: 30px; scroll-margin-top: 84px; }
-/* Category bar: under the pink opening, then it stays at the top of the screen. The cart button moves into it. */
-.cat-nav { position: sticky; top: 0; z-index: 90; background: var(--sticker); border-bottom: 2px solid var(--red); }
+/* Category bar: it comes in at the top when you scroll past the pink opening. The cart button moves into it. */
+.cat-nav { position: fixed; top: 0; inset-inline: 0; z-index: 90; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; transform: translateY(-100%); transition: transform .2s ease, visibility .2s; background: var(--sticker); border-bottom: 2px solid var(--red); }
+.nav-stuck .cat-nav { visibility: visible; transform: none; }
+@media (prefers-reduced-motion: reduce) { .cat-nav { transition: none; } }
 .cat-nav ul { list-style: none; margin: 0 auto; max-width: 1080px; height: 60px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 14px; overflow-x: auto; scrollbar-width: none; }
 .cat-nav ul::-webkit-scrollbar { display: none; }
 .cat-nav a { display: block; padding: 7px 18px; border-radius: 999px; font: 600 1.08rem/1.5 var(--font-bar); color: var(--red); text-decoration: none; white-space: nowrap; }
@@ -543,7 +551,6 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
 @media (max-width: 720px) {
   .tags, .tags.three { grid-template-columns: 1fr 1fr; gap: 10px; }
   .tags.three .tag:last-child { grid-column: 1 / -1; }
-  .frame-top span:nth-child(2) { display: none; }
   .item { grid-template-columns: 1fr; }
   .item img { width: 62%; margin: 0 auto; }
   .item .imgwrap { width: 62%; margin: 0 auto; }
@@ -566,7 +573,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   <div class="wrap">
     <div class="langbar"><button type="button" class="lang-toggle" id="lang-toggle">English</button><button type="button" class="cart-btn" id="cart-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="4" rx="1"/><path d="M4.6 10.5h14.8l-1 8.6a1 1 0 0 1-1 .9H6.6a1 1 0 0 1-1-.9l-1-8.6Z"/><path d="M12 6.5v13.5"/><path d="M12 6.5C11 3.4 7.6 3.4 7.8 5s3.2 1.5 4.2 1.5Zm0 0c1-3.1 4.4-3.1 4.2-1.5S13 6.5 12 6.5Z"/></svg><span class="cart-bd" id="cart-bd" hidden></span></button></div>
     <div class="frame">
-      <div class="frame-top"><span data-t="f_top1">Est. 2022</span><span data-t="f_top2">Made to order</span><span data-t="f_top3">Ra'anana</span></div>
+      <div class="frame-top"><span data-t="f_top2">Made to order</span><span data-t="f_top3">Ra'anana</span></div>
       <div class="hero-body">
         <h1 class="mark"><span class="mark-script">Meg's</span><span class="mark-wide">Cookies &amp; Pies</span></h1>
         <svg class="arc" viewBox="0 0 400 64" aria-hidden="true">
@@ -693,7 +700,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
 
   <div class="section-head"><h2 data-t="h_good">Good to Know</h2></div>
   <div class="notes">
-    <div class="note"><h3 data-t="n1_h">Storage &amp; serving</h3><p data-t="n1_p">Pecan and pumpkin have egg custard fillings, so keep them in the fridge (up to 4 days) and take them out an hour before serving. Serve them at room temperature. In the fridge, cover any pie with plastic wrap, and once it&rsquo;s cut, press the wrap against the cut edges so the filling doesn&rsquo;t dry out. Apple keeps 2 days at room temperature or 5 in the fridge, and is best warm: heat your pie at 170&deg;C for 10&ndash;15 minutes to crisp the crust. Serve with vanilla ice cream or whipped cream, and never skip the ice cream with apple. Cookies stay at room temperature. Store chocolate in a cool, dry place out of the sun, but not in the fridge, because moisture can make it sweat and go dull. It melts quickly in a warm car.</p></div>
+    <div class="note"><h3 data-t="n1_h">Storage &amp; serving</h3><div class="keep" data-t="n1_p"><h4>Pies</h4><ul><li><b><bdi>Pecan Pie, Pumpkin Pie</bdi>:</b> the filling is an egg custard, so keep them in the fridge (up to 4 days) and take them out an hour before serving. Serve at room temperature, with vanilla ice cream or whipped cream.</li><li><b><bdi>Cheesecake</bdi>:</b> in the fridge, up to 4 days.</li><li><b><bdi>Lemon Meringue Pie, Banoffee Pie</bdi>:</b> in the fridge, up to 3 days.</li><li><b><bdi>Apple Pie</bdi>:</b> 2 days at room temperature or 5 in the fridge. It is best warm: heat it at 170&deg;C for 10&ndash;15 minutes to crisp the crust, and never skip the ice cream.</li><li>In the fridge, cover any pie with plastic wrap. Once it&rsquo;s cut, press the wrap against the cut edges so the filling doesn&rsquo;t dry out.</li></ul><h4>Birthday cakes</h4><ul><li>Up to 2 days in a cool place. Cupcakes are best on the day they are baked.</li></ul><h4>Cookies</h4><ul><li><b><bdi>Milk Chocolate Toffee, Dark Chocolate Walnut</bdi>:</b> at room temperature.</li><li><b><bdi>Lemon Cookies</bdi>:</b> up to a week at room temperature.</li></ul><h4>Chocolate</h4><ul><li>Store all the chocolate in a cool, dry place out of the sun, but not in the fridge, because moisture can make it sweat and go dull. It melts quickly in a warm car.</li></ul></div><div class="keep xmas-only" data-t="n1_x"><h4>Christmas</h4><ul><li><b><bdi>Gingerbread S'mores Kit, Gingerbread Decorating Kit, Christmas Cookie Box, Hot Cocoa Kit, Hot Cocoa Gift Jar</bdi>:</b> at room temperature, best within 2 weeks.</li><li><b><bdi>Soft Gingerbread Cookies</bdi>:</b> airtight at room temperature, not in the fridge. Best within 3&ndash;4 days.</li><li><b><bdi>Hot Cocoa Mix</bdi>:</b> sealed in a cool, dry place, up to 6 months.</li><li><b><bdi>Peppermint Bark</bdi>:</b> in a cool, dry place, not in the fridge. Up to a month.</li><li><b><bdi>Christmas Chocolates</bdi>:</b> in a cool, dry place, not in the fridge. Up to 2 months.</li></ul></div></div>
     <div class="note"><h3 data-t="n3_h">Pickup times</h3><p><span data-t="n3_p1">Any day: pickup in Ra&rsquo;anana with at least 3 days&rsquo; notice, and Meg confirms the time on WhatsApp.</span> <span class="xmas-only" data-t="n3_p2">Christmas (order by Dec 29): Ra'anana on any day up to Jan 1, except Saturday, with 3 days&rsquo; notice.</span></p></div>
   </div>
 
@@ -988,7 +995,7 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
   };
   const HE = {
     meta_desc: "פאי אמריקאי, עוגיות חמאה חומה ושוקולד תוצרת בית, באפייה לפי הזמנה בכמויות קטנות. מזמינים 3 ימים מראש לאיסוף ברעננה.",
-    f_top1: "מאז 2022", f_top2: "אפייה לפי הזמנה", f_top3: "רעננה",
+    f_top2: "אפייה לפי הזמנה", f_top3: "רעננה",
     arc: "תוצרת בית · כמויות קטנות",
     lede: "פאי אמריקאי, עוגיות חמאה חומה ושוקולד תוצרת בית, באפייה לפי הזמנה בכמויות קטנות. מזמינים לפחות שלושה ימים מראש, לאיסוף ברעננה.",
     cta: "לתפריט",
@@ -1011,7 +1018,8 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     copy: "העתקת ההזמנה",
     thanks: "תודה על ההזמנה!",
     n1_h: "אחסון והגשה",
-    n1_p: "במילוי של פאי הפקאן ופאי הדלעת יש קסטרד על בסיס ביצים, ולכן שומרים אותם במקרר (עד 4 ימים) ומוציאים שעה לפני ההגשה. מגישים בטמפרטורת החדר. במקרר מכסים כל פאי בניילון נצמד, ולאחר החיתוך מצמידים את הניילון לשולי החיתוך כדי שהמילוי לא יתייבש. פאי התפוחים נשמר יומיים בטמפרטורת החדר או 5 ימים במקרר, ומומלץ להגיש אותו חמים: מחממים ב-170 מעלות למשך 10-15 דקות כדי להחזיר לבצק את הפריכות. מגישים עם גלידת וניל או שמנת מוקצפת, ואל תוותרו על הגלידה עם פאי התפוחים. העוגיות נשמרות בטמפרטורת החדר. את השוקולד שומרים במקום קריר ויבש, הרחק מהשמש, אבל לא במקרר, כי לחות עלולה לגרום לו להזיע ולאבד את הברק. הוא נמס מהר ברכב חם.",
+    n1_p: "<h4>פאי</h4><ul><li><b><bdi>Pecan Pie, Pumpkin Pie</bdi>:</b> במילוי יש קסטרד על בסיס ביצים, ולכן שומרים אותם במקרר (עד 4 ימים) ומוציאים שעה לפני ההגשה. מגישים בטמפרטורת החדר, עם גלידת וניל או שמנת מוקצפת.</li><li><b><bdi>Cheesecake</bdi>:</b> במקרר, עד 4 ימים.</li><li><b><bdi>Lemon Meringue Pie, Banoffee Pie</bdi>:</b> במקרר, עד 3 ימים.</li><li><b><bdi>Apple Pie</bdi>:</b> יומיים בטמפרטורת החדר או 5 ימים במקרר. מומלץ להגיש אותו חם: מחממים ב-170 מעלות למשך <span class='nb'>10-15</span> דקות כדי להחזיר לבצק את הפריכות, ואל תוותרו על הגלידה.</li><li>במקרר מכסים כל פאי בניילון נצמד, ולאחר החיתוך מצמידים את הניילון לשולי החיתוך כדי שהמילוי לא יתייבש.</li></ul><h4>עוגות יום הולדת</h4><ul><li>נשמרות עד יומיים במקום קריר. את הקאפקייקס מומלץ לאכול ביום האפייה.</li></ul><h4>עוגיות</h4><ul><li><b><bdi>Milk Chocolate Toffee, Dark Chocolate Walnut</bdi>:</b> בטמפרטורת החדר.</li><li><b><bdi>Lemon Cookies</bdi>:</b> עד שבוע בטמפרטורת החדר.</li></ul><h4>שוקולד</h4><ul><li>את כל השוקולד שומרים במקום קריר ויבש, הרחק מהשמש, אבל לא במקרר, כי לחות עלולה לגרום לו להזיע ולאבד את הברק. הוא נמס מהר ברכב חם.</li></ul>",
+    n1_x: "<h4>כריסמס</h4><ul><li><b><bdi>Gingerbread S'mores Kit, Gingerbread Decorating Kit, Christmas Cookie Box, Hot Cocoa Kit, Hot Cocoa Gift Jar</bdi>:</b> בטמפרטורת החדר. מומלץ לצרוך תוך שבועיים.</li><li><b><bdi>Soft Gingerbread Cookies</bdi>:</b> בכלי סגור בטמפרטורת החדר (לא במקרר). מומלץ לצרוך תוך <span class='nb'>3-4</span> ימים.</li><li><b><bdi>Hot Cocoa Mix</bdi>:</b> סגור במקום קריר ויבש. מומלץ לצרוך תוך 6 חודשים.</li><li><b><bdi>Peppermint Bark</bdi>:</b> במקום קריר ויבש (לא במקרר). מומלץ לצרוך תוך חודש.</li><li><b><bdi>Christmas Chocolates</bdi>:</b> במקום קריר ויבש (לא במקרר). מומלץ לצרוך תוך חודשיים.</li></ul>",
     n3_h: "מועדי איסוף",
     n3_p1: "בכל יום: איסוף ברעננה בהתראה של 3 ימים לפחות, והשעה מתואמת בוואטסאפ.",
     n3_p2: "Christmas (להזמין עד ל-29.12): ברעננה בכל יום עד ל-1.1, חוץ מיום שבת, בהתראה של 3 ימים לפחות.",
@@ -1259,9 +1267,10 @@ html[lang="he"] .cb-btn { font-family: var(--font-wide); text-transform: none; l
     navList.innerHTML = CATS.filter(c => document.getElementById("sec-" + c.id)).map(c => `<li><a href="#sec-${c.id}">${c.nav ? c.nav[lang] : c[lang][0]}</a></li>`).join("");
     markCat();
   }
-  // Marks the category you are in now, and moves the cart button into the bar when the bar is at the top.
+  // Shows the bar after the pink opening, and marks the category you are in now.
+  const hero = document.querySelector(".hero");
   function markCat() {
-    document.body.classList.toggle("nav-stuck", catNav.getBoundingClientRect().top <= 1);
+    document.body.classList.toggle("nav-stuck", hero.getBoundingClientRect().bottom <= 62);
     const y = innerHeight * .35;
     let on = "";
     if (menu.getBoundingClientRect().bottom >= y) for (const s of menu.children) if (s.getBoundingClientRect().top <= y) on = "#" + s.id;
